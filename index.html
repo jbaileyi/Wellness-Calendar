@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Daily health challenge</title>
+<meta name="claude:search" content="A shared daily health challenge calendar. It shows today’s challenge and a month view of past and upcoming ones, drawn from a list of 31 wellness habits in a new shuffled order each month.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0507;--fg:#f0ddd6;--card:#1c090d;--line:#5e1a24;--red:#a3071f;--gold:#c9a46a;color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#3a0812,var(--bg) 70%) var(--bg);color:var(--fg);font:18px/1.45 "EB Garamond",Georgia,serif}
+main{max-width:34rem;margin:auto;padding:1.25rem}
+#hero{background:linear-gradient(#8f0a1f,#45040f);border:3px double var(--gold);border-radius:12rem 12rem .25rem .25rem;padding:3.5rem 1.5rem 2rem;margin-bottom:1.75rem;text-align:center;box-shadow:0 0 3rem #a3071f66}
+#date{margin:0;color:#f3d9a8}h1{font:400 clamp(1.9rem,8vw,2.8rem)/1.15 "Pirata One",Georgia,serif;margin:.75rem 0 0;text-shadow:0 3px 0 #1a0004}
+nav{display:flex;justify-content:space-between;align-items:center}h2{font:400 1.8rem "Pirata One",Georgia,serif;color:var(--gold);margin:0}
+button{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px 999px 3px 3px;min-width:2.75rem;min-height:2.75rem;cursor:pointer}
+button:hover{border-color:var(--gold)}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:.75rem 0;text-align:center}
+#grid button{min-width:0;padding:0}#grid span{color:var(--gold)}#grid .today{border:2px solid var(--gold);font-weight:600}
+#grid [aria-pressed=true]{background:var(--red);color:#fff}
+#pick{background:var(--card);border-top:3px double var(--gold);padding:1rem;text-align:center}
+</style>
+<main>
+<section id="hero"><p id="date"></p><h1 id="task"></h1></section>
+<nav><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></nav>
+<div id="grid"></div>
+<p id="pick" aria-live="polite"></p>
+</main>
+<script>
+const S='Sleep maxxing: Glycine + Mg glycinate + Shower ~2hrs before bed + No blue light 1hr before bed + Chamomile tea',N='No added sugar day';
+const L=['Intermittent hypoxia','2.7 liters of water + Red light','Red light + Floss teeth','Vibration plate + 2.7 liters of water','Full skincare routine','Full haircare routine','30 grams of fiber','Apple cider vinegar before meal','10,000 steps','Red light + Full body skincare routine','Vibration plate + Floss teeth','Vibration plate',N,'Intermittent hypoxia + 2.7 liters of water','9 hours of sleep',S,'Financial wellness: Make $5 through surveys','Financial wellness: Invest in a mutual fund','200 sit-ups + Green tea','100 squats','2-minute plank','20 wall push-ups + Green tea','Intermittent hypoxia + Floss teeth','Day of fast',N,'No plastic food packaging day',N,'2.7 liters of water','100 sit-ups + 100 hip raises','100 hops',S];
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0};
+function order(y,m){let o;for(let a=0;a<1000;a++){o=L.map((t,i)=>[hash(y+'-'+m+'-'+a+'-'+i),t]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);if(o.every((t,i)=>t!==o[i-1]))break}return o}
+const task=x=>order(x.getFullYear(),x.getMonth())[x.getDate()-1];
+const fmt=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const $=i=>document.getElementById(i);
+let now,view,sel;
+function draw(){
+const y=view.getFullYear(),m=view.getMonth();
+$('date').textContent=fmt(now);$('task').textContent=task(now);
+$('month').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const g=$('grid');g.innerHTML='';
+for(const w of 'SMTWTFS')g.append(Object.assign(document.createElement('span'),{textContent:w}));
+for(let i=0;i<view.getDay();i++)g.append(document.createElement('span'));
+for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+const x=new Date(y,m,d),b=document.createElement('button');b.textContent=d;
+if(+x===+now)b.className='today';b.setAttribute('aria-pressed',+x===+sel);b.setAttribute('aria-label',fmt(x));
+b.onclick=()=>{sel=x;draw()};g.append(b)}
+$('pick').textContent=fmt(sel)+': '+task(sel);
+}
+function refresh(){const t=new Date();t.setHours(0,0,0,0);if(now&&+t===+now)return;now=sel=t;view=new Date(t.getFullYear(),t.getMonth(),1);draw()}
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);draw()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);draw()};
+refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);
+</script>
