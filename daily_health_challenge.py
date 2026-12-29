@@ -10,8 +10,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-# Paste the "Raw" link to challenges.txt from your GitHub repository here.
-LIST_URL = ""
+LIST_URL = "https://raw.githubusercontent.com/jbaileyi/Wellness-Calendar/refs/heads/main/challenges.txt"
 
 
 def load_list():
